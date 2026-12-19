@@ -27,8 +27,14 @@ Create `.env` (see `.env.example`):
 |----------|-------------|
 | `RESEND_API_KEY` | Resend API key for sending emails |
 | `OPENAI_API_KEY` | OpenAI key for resume tailoring & email generation (optional; has offline fallback) |
-| `SUPABASE_URL` | Supabase URL (optional; falls back to localStorage) |
-| `SUPABASE_ANON_KEY` | Supabase anon key (optional) |
+| `SUPABASE_URL` | Supabase URL (**required**: powers sign-in) |
+| `SUPABASE_ANON_KEY` | Supabase anon key (**required**) |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin login. No defaults: admin login is off until both are set |
+| `ADMIN_TOKEN_SECRET` | Optional secret for signing admin tokens (falls back to `ADMIN_PASSWORD`) |
+
+## Authentication
+
+Every feature endpoint (job scan, scraping, resume, AI generation, sending email, auto-apply) checks the caller's Supabase access token on the server and only runs for users whose access request is **approved**. Requests without a valid session get `401`; signed-in but unapproved users get `403`. Admin endpoints require a signed, expiring admin token from `auth-admin-login`.
 
 ## Deploy to Netlify
 

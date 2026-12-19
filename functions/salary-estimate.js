@@ -142,3 +142,6 @@ function estimateBenefits(size, location) {
   }
   return base;
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

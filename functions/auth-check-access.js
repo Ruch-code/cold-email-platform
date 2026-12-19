@@ -10,7 +10,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return error('Method not allowed', 405);
 
   const supabase = getSupabase();
-  if (!supabase) return json({ hasAccess: true, status: 'no_supabase' }); // Allow if no Supabase
+  if (!supabase) return json({ hasAccess: false, status: 'error', message: 'Authentication is not configured on the server' });
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }

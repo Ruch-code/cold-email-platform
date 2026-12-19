@@ -134,3 +134,6 @@ function extractCompanyHook(description) {
   }
   return '';
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

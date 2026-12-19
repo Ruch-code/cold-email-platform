@@ -73,3 +73,7 @@ function crudePdfText(buf) {
   }
   return out.join(' ') || 'PDF text extraction limited — please upload .txt or .docx for full parsing.';
 }
+
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);
