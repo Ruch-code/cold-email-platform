@@ -8,6 +8,49 @@ const API_BASE = (() => {
   return '/.netlify/functions'; // default to Netlify for local dev
 })();
 
+/* ---------- AUTHENTICATED API CALLS ----------
+ * The server rejects feature calls without a valid Supabase session, so every
+ * request to our API carries the user's access token. If the token has expired,
+ * refresh it once via auth-me and retry. */
+const _rawFetch = window.fetch.bind(window);
+const PUBLIC_API = ['auth-login', 'auth-signup', 'auth-me', 'auth-reset', 'auth-request-access', 'auth-check-access', 'auth-admin-login'];
+function isProtectedApi(url) {
+  const u = typeof url === 'string' ? url : url?.url || '';
+  if (!u.startsWith(API_BASE + '/')) return false;
+  const name = u.slice(API_BASE.length + 1).split('?')[0];
+  return !PUBLIC_API.includes(name);
+}
+async function refreshSessionToken() {
+  const s = (() => { try { return JSON.parse(localStorage.getItem('hh_session') || 'null'); } catch { return null; } })();
+  if (!s?.refresh_token) return null;
+  try {
+    const r = await _rawFetch(`${API_BASE}/auth-me`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    const d = await r.json();
+    if (d.session?.access_token) {
+      localStorage.setItem('hh_session', JSON.stringify({ access_token: d.session.access_token, refresh_token: d.session.refresh_token }));
+      return d.session.access_token;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+window.fetch = async (url, opts = {}) => {
+  if (!isProtectedApi(url)) return _rawFetch(url, opts);
+  const withToken = (tok) => {
+    const headers = new Headers(opts.headers || {});
+    if (tok) headers.set('Authorization', `Bearer ${tok}`);
+    return { ...opts, headers };
+  };
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem('hh_session') || 'null')?.access_token; } catch { /* ignore */ }
+  let res = await _rawFetch(url, withToken(token));
+  if (res.status === 401) {
+    const fresh = await refreshSessionToken();
+    if (fresh) res = await _rawFetch(url, withToken(fresh));
+    if (res.status === 401 && typeof toast === 'function') toast('Your session expired. Please sign in again.', true);
+  }
+  return res;
+};
+
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 

@@ -56,3 +56,6 @@ Thank you for your time and consideration.
 Warm regards,
 ${senderName || 'Candidate'}`;
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

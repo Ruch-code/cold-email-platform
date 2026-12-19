@@ -82,3 +82,6 @@ function localTailor(resume, keywords) {
   });
   return 'KEYWORD-ENRICHED RESUME (no AI key set — keywords bolded/kept):\n\n' + out;
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

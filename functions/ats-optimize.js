@@ -98,3 +98,6 @@ function generateRecommendations(kwMatch, kwTotal, sections, verbs, metrics) {
   if (metrics < 3) recs.push('Add more quantified achievements with metrics (%$, time, scale)');
   return recs;
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

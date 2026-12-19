@@ -203,3 +203,7 @@ function absolutize(href, base) {
 }
 function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 function uid() { return 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

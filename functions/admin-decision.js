@@ -1,4 +1,4 @@
-const { json, error, getSupabase } = require('./lib/shared');
+const { json, error, getSupabase, verifyAdminToken } = require('./lib/shared');
 
 /**
  * Approve/Reject Access Request (Admin)
@@ -13,8 +13,7 @@ exports.handler = async (event) => {
   if (!supabase) return error('Supabase not configured');
 
   // Verify admin token
-  const auth = event.headers.authorization?.replace('Bearer ', '');
-  if (!auth || !auth.startsWith('admin:')) return error('Admin authentication required', 401);
+  if (!verifyAdminToken(event)) return error('Admin authentication required', 401);
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }

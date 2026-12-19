@@ -108,3 +108,6 @@ function extractAchievement(resume) {
   const lines = resume.split('\n').filter(l => /\d+%|\$\d+|\d+\s*(years?|months?)/i.test(l));
   return lines[0]?.trim() || 'delivered impactful results across multiple projects';
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);

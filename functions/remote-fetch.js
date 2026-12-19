@@ -719,3 +719,6 @@ async function fetchBlockchainJobs(url, keywords) {
 function uid() {
   return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
+
+// Only signed-in, approved users may call this endpoint
+exports.handler = require('./lib/shared').withAuth(exports.handler);
